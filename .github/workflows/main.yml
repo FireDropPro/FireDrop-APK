@@ -9,6 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fix XML Namespace Automatically
+        run: |
+          sed -i 's|http://android.com|http://android.com|g' app/src/main/AndroidManifest.xml
+          sed -i 's|http://android.com|http://android.com|g' app/src/main/res/xml/method.xml
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
