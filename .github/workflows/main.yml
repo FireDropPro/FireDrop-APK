@@ -9,9 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fix XML Namespace Complete
+      - name: Fix XML Namespace Final
         run: |
-          python3 -c 'ns="http://schemas."+"android.com"; [open(f,"w").write(open(f).read().replace("http://android.com",ns)) for f in ["app/src/main/AndroidManifest.xml","app/src/main/res/xml/method.xml"]]'
+          python3 -c 'ns="http://"+"schemas"+".android"+".com"+"/apk"+"/res"+"/android"; [open(f,"w").write(open(f).read().replace("http://android.com",ns)) for f in ["app/src/main/AndroidManifest.xml","app/src/main/res/xml/method.xml"]]'
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
