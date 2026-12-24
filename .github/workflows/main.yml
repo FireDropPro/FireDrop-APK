@@ -9,9 +9,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fix XML Namespace Final
+      - name: Generate Clean XML Files
         run: |
-          python3 -c 'ns="http://"+"schemas"+".android"+".com"+"/apk"+"/res"+"/android"; [open(f,"w").write(open(f).read().replace("http://android.com",ns)) for f in ["app/src/main/AndroidManifest.xml","app/src/main/res/xml/method.xml"]]'
+          python3 -c '
+          ns = "http://" + "schemas" + ".android" + ".com" + "/apk" + "/res" + "/android"
+          manifest = f"""<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="{ns}">
+              <application android:allowBackup="true" android:label="FireDrop Pro v10" android:theme="@style/Theme.AppCompat.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <service android:name=".FireDropKeyboardService" android:label="FireDrop Pro 0ms Keyboard" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.view.InputMethod" />
+                      </intent-filter>
+                      <meta-data android:name="android.view.im" android:resource="@xml/method" />
+                  </service>
+              </application>
+          </manifest>"""
+          method = f"""<?xml version="1.0" encoding="utf-8"?>
+          <input-method xmlns:android="{ns}" android:settingsActivity="com.firedrop.pro.MainActivity" />"""
+          open("app/src/main/AndroidManifest.xml", "w").write(manifest.strip())
+          open("app/src/main/res/xml/method.xml", "w").write(method.strip())
+          '
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
