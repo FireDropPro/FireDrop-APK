@@ -17,7 +17,7 @@ public class FireDropKeyboardService extends InputMethodService {
     private Handler handler = new Handler(Looper.getMainLooper());
     private Handler dropHandler = new Handler(Looper.getMainLooper());
     private int charIndex = 0;
-    private String[] firePool = {"a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"};
+    private String[] firePool = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"};
 
     private boolean isAuthorized() {
         SharedPreferences prefs = getSharedPreferences("FireDropPrefs", MODE_PRIVATE);
@@ -37,7 +37,7 @@ public class FireDropKeyboardService extends InputMethodService {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
 
-        ic.commitText(key, 1);
+        ic.commitText(key.toUpperCase(), 1);
         dropHandler.removeCallbacks(singleTapSendRunnable);
 
         if (isNumber) {
@@ -115,9 +115,9 @@ public class FireDropKeyboardService extends InputMethodService {
 
         String[] rows = {
             "1234567890",
-            "qwertyuiop",
-            "asdfghjkl",
-            "zxcvbnm"
+            "QWERTYUIOP",
+            "ASDFGHJKL",
+            "ZXCVBNM"
         };
 
         for (int r = 0; r < rows.length; r++) {
@@ -129,7 +129,7 @@ public class FireDropKeyboardService extends InputMethodService {
             for (int i = 0; i < rowKeys.length(); i++) {
                 String k = String.valueOf(rowKeys.charAt(i));
                 Button btn = new Button(this);
-                btn.setText(k.toUpperCase());
+                btn.setText(k);
                 btn.setTextColor(isNumRow ? Color.parseColor("#FFCC00") : Color.WHITE);
                 btn.setTextSize(15);
                 btn.setPadding(0, 0, 0, 0);
