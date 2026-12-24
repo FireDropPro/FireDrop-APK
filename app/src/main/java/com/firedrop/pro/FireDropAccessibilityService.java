@@ -4,15 +4,12 @@ import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
 import android.graphics.Path;
 import android.graphics.Rect;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 public class FireDropAccessibilityService extends AccessibilityService {
     public static FireDropAccessibilityService instance;
-    private static Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     public void onServiceConnected() {
@@ -28,24 +25,18 @@ public class FireDropAccessibilityService extends AccessibilityService {
 
     public static void triggerInstantSend(int delayMs) {
         if (instance == null) return;
-        handler.postDelayed(() -> {
-            AccessibilityNodeInfo root = instance.getRootInActiveWindow();
-            if (root == null) return;
-            clickGreenSendButton(root);
-        }, Math.max(1, delayMs));
-    }
+        DisplayMetrics dm = instance.getResources().getDisplayMetrics();
+        int w = dm.widthPixels;
+        int h = dm.heightPixels;
 
-    private static void clickGreenSendButton(AccessibilityNodeInfo root) {
+        AccessibilityNodeInfo root = instance.getRootInActiveWindow();
         AccessibilityNodeInfo editNode = findEditText(root);
         if (editNode != null) {
             Rect r = new Rect();
             editNode.getBoundsInScreen(r);
-            DisplayMetrics dm = instance.getResources().getDisplayMetrics();
-            int screenWidth = dm.widthPixels;
-            int tapX = Math.min(screenWidth - 45, r.right + (int)(screenWidth * 0.22));
-            int tapY = r.centerY();
-            tapScreen(tapX, tapY);
-            handler.postDelayed(() -> tapScreen(r.centerX(), r.centerY()), 25);
+            tapScreen(w - 55, r.centerY());
+        } else {
+            tapScreen(w - 55, (int)(h * 0.56));
         }
     }
 
