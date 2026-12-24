@@ -15,7 +15,7 @@ import android.widget.Toast;
 public class FireDropKeyboardService extends InputMethodService {
     private boolean isAutoFiring = false;
     private Handler handler = new Handler(Looper.getMainLooper());
-    private Handler numberTimerHandler = new Handler(Looper.getMainLooper());
+    private Handler dropHandler = new Handler(Looper.getMainLooper());
     private int charIndex = 0;
     private String[] firePool = {"a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"};
 
@@ -27,7 +27,7 @@ public class FireDropKeyboardService extends InputMethodService {
         return false;
     }
 
-    private Runnable sendNumberRunnable = () -> FireDropAccessibilityService.triggerInstantSend(0);
+    private Runnable singleTapSendRunnable = () -> FireDropAccessibilityService.triggerInstantSend(0);
 
     private void onKeyPressed(String key, boolean isNumber) {
         if (!isAuthorized()) {
@@ -38,13 +38,12 @@ public class FireDropKeyboardService extends InputMethodService {
         if (ic == null) return;
 
         ic.commitText(key, 1);
+        dropHandler.removeCallbacks(singleTapSendRunnable);
 
         if (isNumber) {
-            numberTimerHandler.removeCallbacks(sendNumberRunnable);
-            numberTimerHandler.postDelayed(sendNumberRunnable, 45);
+            dropHandler.postDelayed(singleTapSendRunnable, 55);
         } else {
-            numberTimerHandler.removeCallbacks(sendNumberRunnable);
-            FireDropAccessibilityService.triggerInstantSend(0);
+            dropHandler.postDelayed(singleTapSendRunnable, 18);
         }
     }
 
@@ -58,8 +57,8 @@ public class FireDropKeyboardService extends InputMethodService {
             String ch = firePool[charIndex % firePool.length];
             charIndex++;
             onKeyPressed(ch, false);
-            int delay = getSharedPreferences("FireDropPrefs", MODE_PRIVATE).getInt("speed", 5);
-            handler.postDelayed(this, Math.max(5, delay));
+            int delay = getSharedPreferences("FireDropPrefs", MODE_PRIVATE).getInt("speed", 25);
+            handler.postDelayed(this, Math.max(25, delay));
         }
     };
 
@@ -105,7 +104,7 @@ public class FireDropKeyboardService extends InputMethodService {
         delBtn.setTextColor(Color.WHITE);
         delBtn.setLayoutParams(new LinearLayout.LayoutParams(0, 95, 1f));
         delBtn.setOnClickListener(v -> {
-            numberTimerHandler.removeCallbacks(sendNumberRunnable);
+            dropHandler.removeCallbacks(singleTapSendRunnable);
             InputConnection ic = getCurrentInputConnection();
             if (ic != null) ic.deleteSurroundingText(1, 0);
         });
