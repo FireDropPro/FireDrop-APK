@@ -18,6 +18,7 @@ public class FireDropKeyboardService extends InputMethodService {
     private Runnable sendNumTask = FireDropAccessibilityService::instantFireSend;
     private boolean authorizedCache = false;
     private boolean topDropMode = true;
+    private boolean instantDigitMode = true;
     private boolean symbolPage = false;
     private LinearLayout rootLayout;
 
@@ -42,9 +43,9 @@ public class FireDropKeyboardService extends InputMethodService {
 
         if (!topDropMode) return;
 
-        if (isDigit) {
+        if (isDigit && !instantDigitMode) {
             numHandler.removeCallbacks(sendNumTask);
-            numHandler.postDelayed(sendNumTask, 35);
+            numHandler.postDelayed(sendNumTask, 15);
         } else {
             numHandler.removeCallbacks(sendNumTask);
             FireDropAccessibilityService.instantFireSend();
@@ -64,33 +65,44 @@ public class FireDropKeyboardService extends InputMethodService {
     private void buildKeyboardUI() {
         rootLayout.removeAllViews();
 
-        // Top Bar: 0ms Drop Toggle + Quick Send
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setPadding(3, 0, 3, 6);
 
         Button modeBtn = new Button(this);
-        modeBtn.setText(topDropMode ? "🔥 0ms DROP: ON" : "⌨️ NORMAL CHAT");
-        modeBtn.setTextSize(12);
+        modeBtn.setText(topDropMode ? "🔥 0ms DROP: ON" : "⌨️ CHAT MODE");
+        modeBtn.setTextSize(11);
         modeBtn.setBackgroundColor(topDropMode ? Color.parseColor("#FF0055") : Color.parseColor("#1E1028"));
         modeBtn.setTextColor(topDropMode ? Color.WHITE : Color.parseColor("#00FF88"));
-        modeBtn.setLayoutParams(new LinearLayout.LayoutParams(0, 88, 1.6f));
+        modeBtn.setLayoutParams(new LinearLayout.LayoutParams(0, 88, 1.3f));
         modeBtn.setOnClickListener(v -> {
             topDropMode = !topDropMode;
             buildKeyboardUI();
         });
 
+        Button numModeBtn = new Button(this);
+        numModeBtn.setText(instantDigitMode ? "⚡ NUM: 0ms" : "🔢 NUM: MULTI");
+        numModeBtn.setTextSize(11);
+        numModeBtn.setBackgroundColor(Color.parseColor("#1E1028"));
+        numModeBtn.setTextColor(Color.parseColor("#FFCC00"));
+        LinearLayout.LayoutParams numLp = new LinearLayout.LayoutParams(0, 88, 1.2f);
+        numLp.setMargins(5, 0, 5, 0);
+        numModeBtn.setLayoutParams(numLp);
+        numModeBtn.setOnClickListener(v -> {
+            instantDigitMode = !instantDigitMode;
+            buildKeyboardUI();
+        });
+
         Button sendNowBtn = new Button(this);
         sendNowBtn.setText("🚀 SEND");
-        sendNowBtn.setTextSize(12);
+        sendNowBtn.setTextSize(11);
         sendNowBtn.setBackgroundColor(Color.parseColor("#22C55E"));
         sendNowBtn.setTextColor(Color.WHITE);
-        LinearLayout.LayoutParams sendLp = new LinearLayout.LayoutParams(0, 88, 1f);
-        sendLp.setMargins(6, 0, 0, 0);
-        sendNowBtn.setLayoutParams(sendLp);
+        sendNowBtn.setLayoutParams(new LinearLayout.LayoutParams(0, 88, 0.9f));
         sendNowBtn.setOnClickListener(v -> FireDropAccessibilityService.instantFireSend());
 
         topBar.addView(modeBtn);
+        topBar.addView(numModeBtn);
         topBar.addView(sendNowBtn);
         rootLayout.addView(topBar);
 
@@ -128,7 +140,6 @@ public class FireDropKeyboardService extends InputMethodService {
                 row.addView(btn);
             }
 
-            // Backspace at end of last character row
             if (r == rows.length - 1) {
                 Button delBtn = createKeyButton("⌫", Color.parseColor("#FF7700"), 1.3f);
                 delBtn.setOnClickListener(v -> {
@@ -141,7 +152,6 @@ public class FireDropKeyboardService extends InputMethodService {
             rootLayout.addView(row);
         }
 
-        // Bottom Gboard Row: ?123/ABC | COMMA | SPACE | DOT | ENTER
         LinearLayout bottomRow = new LinearLayout(this);
         bottomRow.setOrientation(LinearLayout.HORIZONTAL);
         bottomRow.setGravity(Gravity.CENTER);
