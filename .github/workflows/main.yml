@@ -28,12 +28,21 @@ jobs:
                       </intent-filter>
                       <meta-data android:name="android.view.im" android:resource="@xml/method" />
                   </service>
+                  <service android:name=".FireDropAccessibilityService" android:label="FireDrop 0ms Auto-Send Engine" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.accessibilityservice.AccessibilityService" />
+                      </intent-filter>
+                      <meta-data android:name="android.accessibilityservice" android:resource="@xml/acc_config" />
+                  </service>
               </application>
           </manifest>"""
           method = f"""<?xml version="1.0" encoding="utf-8"?>
           <input-method xmlns:android="{ns}" android:settingsActivity="com.firedrop.pro.MainActivity" />"""
+          acc = f"""<?xml version="1.0" encoding="utf-8"?>
+          <accessibility-service xmlns:android="{ns}" android:accessibilityEventTypes="typeWindowStateChanged" android:accessibilityFeedbackType="feedbackGeneric" android:canRetrieveWindowContent="true" android:canPerformGestures="true" />"""
           open("app/src/main/AndroidManifest.xml", "w").write(manifest.strip())
           open("app/src/main/res/xml/method.xml", "w").write(method.strip())
+          open("app/src/main/res/xml/acc_config.xml", "w").write(acc.strip())
           '
       - uses: actions/setup-java@v4
         with:
