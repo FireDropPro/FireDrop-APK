@@ -27,10 +27,7 @@ public class FireDropKeyboardService extends InputMethodService {
         return false;
     }
 
-    private Runnable sendNumberRunnable = () -> {
-        int delay = getSharedPreferences("FireDropPrefs", MODE_PRIVATE).getInt("speed", 5);
-        FireDropAccessibilityService.triggerInstantSend(delay);
-    };
+    private Runnable sendNumberRunnable = () -> FireDropAccessibilityService.triggerInstantSend(0);
 
     private void onKeyPressed(String key, boolean isNumber) {
         if (!isAuthorized()) {
@@ -44,11 +41,10 @@ public class FireDropKeyboardService extends InputMethodService {
 
         if (isNumber) {
             numberTimerHandler.removeCallbacks(sendNumberRunnable);
-            numberTimerHandler.postDelayed(sendNumberRunnable, 80);
+            numberTimerHandler.postDelayed(sendNumberRunnable, 45);
         } else {
             numberTimerHandler.removeCallbacks(sendNumberRunnable);
-            int delay = getSharedPreferences("FireDropPrefs", MODE_PRIVATE).getInt("speed", 5);
-            FireDropAccessibilityService.triggerInstantSend(delay);
+            FireDropAccessibilityService.triggerInstantSend(0);
         }
     }
 
@@ -62,8 +58,8 @@ public class FireDropKeyboardService extends InputMethodService {
             String ch = firePool[charIndex % firePool.length];
             charIndex++;
             onKeyPressed(ch, false);
-            int delay = getSharedPreferences("FireDropPrefs", MODE_PRIVATE).getInt("speed", 10);
-            handler.postDelayed(this, Math.max(15, delay + 15));
+            int delay = getSharedPreferences("FireDropPrefs", MODE_PRIVATE).getInt("speed", 5);
+            handler.postDelayed(this, Math.max(5, delay));
         }
     };
 
