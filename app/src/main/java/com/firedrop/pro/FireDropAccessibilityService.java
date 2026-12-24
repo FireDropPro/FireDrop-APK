@@ -1,207 +1,36 @@
 package com.firedrop.pro;
 
-import android.content.SharedPreferences;
-import android.graphics.Color;
-import android.inputmethodservice.InputMethodService;
-import android.os.Handler;
-import android.os.Looper;
-import android.view.Gravity;
-import android.view.MotionEvent;
-import android.view.View;
-import android.view.inputmethod.InputConnection;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.Toast;
+import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.GestureDescription;
+import android.graphics.Path;
+import android.util.DisplayMetrics;
+import android.view.accessibility.AccessibilityEvent;
 
-public class FireDropKeyboardService extends InputMethodService {
-    private Handler numHandler = new Handler(Looper.getMainLooper());
-    private Runnable sendNumTask = FireDropAccessibilityService::instantFireSend;
-    private boolean authorizedCache = false;
-    private boolean topDropMode = true;
-    private boolean instantDigitMode = true;
-    private boolean symbolPage = false;
-    private LinearLayout rootLayout;
+public class FireDropAccessibilityService extends AccessibilityService {
+    public static FireDropAccessibilityService instance;
+    private static GestureDescription cachedTap;
 
     @Override
-    public void onStartInputView(android.view.inputmethod.EditorInfo info, boolean restarting) {
-        super.onStartInputView(info, restarting);
-        SharedPreferences prefs = getSharedPreferences("FireDropPrefs", MODE_PRIVATE);
-        String plan = prefs.getString("plan", "NONE");
-        authorizedCache = plan.equals("OWNER") || plan.equals("VIP") ||
-                (plan.equals("DEMO") && System.currentTimeMillis() < prefs.getLong("expiry", 0));
-    }
-
-    private void handleKeyPress(String txt, boolean isDigit) {
-        if (!authorizedCache) {
-            Toast.makeText(this, "🔒 Locked! Enter Code in FireDrop App.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        InputConnection ic = getCurrentInputConnection();
-        if (ic == null) return;
-
-        ic.commitText(txt, 1);
-
-        if (!topDropMode) return;
-
-        if (isDigit && !instantDigitMode) {
-            numHandler.removeCallbacks(sendNumTask);
-            numHandler.postDelayed(sendNumTask, 15);
-        } else {
-            numHandler.removeCallbacks(sendNumTask);
-            FireDropAccessibilityService.instantFireSend();
-        }
+    public void onServiceConnected() {
+        super.onServiceConnected();
+        instance = this;
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        Path path = new Path();
+        path.moveTo(dm.widthPixels - 65, dm.heightPixels * 0.61f);
+        cachedTap = new GestureDescription.Builder()
+                .addStroke(new GestureDescription.StrokeDescription(path, 0, 1))
+                .build();
     }
 
     @Override
-    public View onCreateInputView() {
-        rootLayout = new LinearLayout(this);
-        rootLayout.setOrientation(LinearLayout.VERTICAL);
-        rootLayout.setBackgroundColor(Color.parseColor("#0D0718"));
-        rootLayout.setPadding(6, 8, 6, 10);
-        buildKeyboardUI();
-        return rootLayout;
-    }
+    public void onAccessibilityEvent(AccessibilityEvent event) {}
 
-    private void buildKeyboardUI() {
-        rootLayout.removeAllViews();
+    @Override
+    public void onInterrupt() {}
 
-        LinearLayout topBar = new LinearLayout(this);
-        topBar.setOrientation(LinearLayout.HORIZONTAL);
-        topBar.setPadding(3, 0, 3, 6);
-
-        Button modeBtn = new Button(this);
-        modeBtn.setText(topDropMode ? "🔥 0ms DROP: ON" : "⌨️ CHAT MODE");
-        modeBtn.setTextSize(11);
-        modeBtn.setBackgroundColor(topDropMode ? Color.parseColor("#FF0055") : Color.parseColor("#1E1028"));
-        modeBtn.setTextColor(topDropMode ? Color.WHITE : Color.parseColor("#00FF88"));
-        modeBtn.setLayoutParams(new LinearLayout.LayoutParams(0, 88, 1.3f));
-        modeBtn.setOnClickListener(v -> {
-            topDropMode = !topDropMode;
-            buildKeyboardUI();
-        });
-
-        Button numModeBtn = new Button(this);
-        numModeBtn.setText(instantDigitMode ? "⚡ NUM: 0ms" : "🔢 NUM: MULTI");
-        numModeBtn.setTextSize(11);
-        numModeBtn.setBackgroundColor(Color.parseColor("#1E1028"));
-        numModeBtn.setTextColor(Color.parseColor("#FFCC00"));
-        LinearLayout.LayoutParams numLp = new LinearLayout.LayoutParams(0, 88, 1.2f);
-        numLp.setMargins(5, 0, 5, 0);
-        numModeBtn.setLayoutParams(numLp);
-        numModeBtn.setOnClickListener(v -> {
-            instantDigitMode = !instantDigitMode;
-            buildKeyboardUI();
-        });
-
-        Button sendNowBtn = new Button(this);
-        sendNowBtn.setText("🚀 SEND");
-        sendNowBtn.setTextSize(11);
-        sendNowBtn.setBackgroundColor(Color.parseColor("#22C55E"));
-        sendNowBtn.setTextColor(Color.WHITE);
-        sendNowBtn.setLayoutParams(new LinearLayout.LayoutParams(0, 88, 0.9f));
-        sendNowBtn.setOnClickListener(v -> FireDropAccessibilityService.instantFireSend());
-
-        topBar.addView(modeBtn);
-        topBar.addView(numModeBtn);
-        topBar.addView(sendNowBtn);
-        rootLayout.addView(topBar);
-
-        String[] rows = symbolPage ? new String[]{
-            "1234567890",
-            "@#$_&-+()/",
-            "*\"':;!?"
-        } : new String[]{
-            "QWERTYUIOP",
-            "ASDFGHJKL",
-            "ZXCVBNM"
-        };
-
-        for (int r = 0; r < rows.length; r++) {
-            String rowKeys = rows[r];
-            final boolean isDigitRow = (symbolPage && r == 0);
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER);
-
-            for (int i = 0; i < rowKeys.length(); i++) {
-                final String k = String.valueOf(rowKeys.charAt(i));
-                Button btn = createKeyButton(k, isDigitRow ? Color.parseColor("#FFCC00") : Color.WHITE, 1f);
-                btn.setOnTouchListener((v, event) -> {
-                    if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                        v.setBackgroundColor(Color.parseColor("#FF0055"));
-                        handleKeyPress(k, isDigitRow);
-                        return true;
-                    } else if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
-                        v.setBackgroundColor(Color.parseColor("#231536"));
-                        return true;
-                    }
-                    return false;
-                });
-                row.addView(btn);
-            }
-
-            if (r == rows.length - 1) {
-                Button delBtn = createKeyButton("⌫", Color.parseColor("#FF7700"), 1.3f);
-                delBtn.setOnClickListener(v -> {
-                    numHandler.removeCallbacks(sendNumTask);
-                    InputConnection ic = getCurrentInputConnection();
-                    if (ic != null) ic.deleteSurroundingText(1, 0);
-                });
-                row.addView(delBtn);
-            }
-            rootLayout.addView(row);
+    public static void instantFireSend() {
+        if (instance != null && cachedTap != null) {
+            instance.dispatchGesture(cachedTap, null, null);
         }
-
-        LinearLayout bottomRow = new LinearLayout(this);
-        bottomRow.setOrientation(LinearLayout.HORIZONTAL);
-        bottomRow.setGravity(Gravity.CENTER);
-
-        Button switchBtn = createKeyButton(symbolPage ? "ABC" : "?123", Color.parseColor("#00FF88"), 1.3f);
-        switchBtn.setOnClickListener(v -> {
-            symbolPage = !symbolPage;
-            buildKeyboardUI();
-        });
-
-        Button commaBtn = createKeyButton(",", Color.WHITE, 0.8f);
-        commaBtn.setOnClickListener(v -> {
-            InputConnection ic = getCurrentInputConnection();
-            if (ic != null) ic.commitText(",", 1);
-        });
-
-        Button spaceBtn = createKeyButton("SPACE", Color.parseColor("#D1C4E9"), 3.2f);
-        spaceBtn.setOnClickListener(v -> {
-            InputConnection ic = getCurrentInputConnection();
-            if (ic != null) ic.commitText(" ", 1);
-        });
-
-        Button dotBtn = createKeyButton(".", Color.WHITE, 0.8f);
-        dotBtn.setOnClickListener(v -> {
-            InputConnection ic = getCurrentInputConnection();
-            if (ic != null) ic.commitText(".", 1);
-        });
-
-        Button enterBtn = createKeyButton("↵", Color.parseColor("#22C55E"), 1.2f);
-        enterBtn.setOnClickListener(v -> FireDropAccessibilityService.instantFireSend());
-
-        bottomRow.addView(switchBtn);
-        bottomRow.addView(commaBtn);
-        bottomRow.addView(spaceBtn);
-        bottomRow.addView(dotBtn);
-        bottomRow.addView(enterBtn);
-        rootLayout.addView(bottomRow);
-    }
-
-    private Button createKeyButton(String label, int textColor, float weight) {
-        Button btn = new Button(this);
-        btn.setText(label);
-        btn.setTextColor(textColor);
-        btn.setTextSize(15);
-        btn.setPadding(0, 0, 0, 0);
-        btn.setAllCaps(false);
-        btn.setBackgroundColor(Color.parseColor("#231536"));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 108, weight);
-        lp.setMargins(3, 3, 3, 3);
-        btn.setLayoutParams(lp);
-        return btn;
     }
 }
