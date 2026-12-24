@@ -25,20 +25,20 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setBackgroundColor(Color.parseColor("#090514"));
-        layout.setPadding(50, 80, 50, 50);
+        layout.setPadding(45, 60, 45, 45);
         layout.setGravity(Gravity.CENTER_HORIZONTAL);
 
         TextView title = new TextView(this);
-        title.setText("🔥 FIREDROP PRO v10.0 🔥");
+        title.setText("🔥 FIREDROP PRO v10.5 🔥");
         title.setTextColor(Color.parseColor("#FF7700"));
-        title.setTextSize(26);
+        title.setTextSize(25);
         title.setTypeface(null, Typeface.BOLD);
         layout.addView(title);
 
         TextView status = new TextView(this);
         status.setTextColor(Color.parseColor("#00FF88"));
         status.setTextSize(15);
-        status.setPadding(0, 20, 0, 40);
+        status.setPadding(0, 15, 0, 30);
         updateStatusText(prefs, status);
         layout.addView(status);
 
@@ -47,7 +47,7 @@ public class MainActivity extends AppCompatActivity {
         codeInput.setHintTextColor(Color.GRAY);
         codeInput.setTextColor(Color.WHITE);
         codeInput.setBackgroundColor(Color.parseColor("#1E1028"));
-        codeInput.setPadding(35, 30, 35, 30);
+        codeInput.setPadding(30, 25, 30, 25);
         layout.addView(codeInput);
 
         Button activateBtn = new Button(this);
@@ -61,7 +61,7 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(this, "👑 Owner Lifetime Access Activated!", Toast.LENGTH_LONG).show();
             } else if (code.equals("DEMO30")) {
                 if (prefs.getBoolean("demoUsed", false)) {
-                    Toast.makeText(this, "❌ 30-Min Demo Already Used on This Phone!", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "❌ 30-Min Demo Already Used!", Toast.LENGTH_LONG).show();
                 } else {
                     long expiry = System.currentTimeMillis() + (30 * 60 * 1000);
                     prefs.edit().putString("plan", "DEMO").putLong("expiry", expiry).putBoolean("demoUsed", true).apply();
@@ -71,26 +71,26 @@ public class MainActivity extends AppCompatActivity {
                 prefs.edit().putString("plan", "VIP").apply();
                 Toast.makeText(this, "🔥 VIP Pro Plan Activated!", Toast.LENGTH_LONG).show();
             } else {
-                Toast.makeText(this, "Invalid Code! Contact Admin on WhatsApp.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Invalid Code! Contact Admin.", Toast.LENGTH_SHORT).show();
             }
             updateStatusText(prefs, status);
         });
         layout.addView(activateBtn);
 
         TextView speedLabel = new TextView(this);
-        int savedSpeed = prefs.getInt("speed", 10);
-        speedLabel.setText("Auto-Drop Speed Delay: " + savedSpeed + " ms (0 = Max Fire)");
+        int savedSpeed = prefs.getInt("speed", 5);
+        speedLabel.setText("Instant Drop Speed: " + savedSpeed + " ms (0 = Ultra 0ms)");
         speedLabel.setTextColor(Color.WHITE);
-        speedLabel.setPadding(0, 50, 0, 15);
+        speedLabel.setPadding(0, 35, 0, 10);
         layout.addView(speedLabel);
 
         SeekBar speedBar = new SeekBar(this);
-        speedBar.setMax(100);
+        speedBar.setMax(50);
         speedBar.setProgress(savedSpeed);
         speedBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int p, boolean f) {
                 prefs.edit().putInt("speed", p).apply();
-                speedLabel.setText("Auto-Drop Speed Delay: " + p + " ms (0 = Max Fire)");
+                speedLabel.setText("Instant Drop Speed: " + p + " ms (0 = Ultra 0ms)");
             }
             public void onStartTrackingTouch(SeekBar s) {}
             public void onStopTrackingTouch(SeekBar s) {}
@@ -113,6 +113,13 @@ public class MainActivity extends AppCompatActivity {
             if (imm != null) imm.showInputMethodPicker();
         });
         layout.addView(selectBtn);
+
+        Button accBtn = new Button(this);
+        accBtn.setText("3. ENABLE 0ms AUTO-SEND ENGINE");
+        accBtn.setBackgroundColor(Color.parseColor("#7C3AED"));
+        accBtn.setTextColor(Color.WHITE);
+        accBtn.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        layout.addView(accBtn);
 
         setContentView(layout);
     }
