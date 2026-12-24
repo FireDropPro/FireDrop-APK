@@ -6,6 +6,7 @@ import android.graphics.Path;
 import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.DisplayMetrics;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
@@ -30,49 +31,21 @@ public class FireDropAccessibilityService extends AccessibilityService {
         handler.postDelayed(() -> {
             AccessibilityNodeInfo root = instance.getRootInActiveWindow();
             if (root == null) return;
-            if (!clickSendNode(root)) {
-                clickFallbackRightOfInput(root);
-            }
+            clickGreenSendButton(root);
         }, Math.max(1, delayMs));
     }
 
-    private static boolean clickSendNode(AccessibilityNodeInfo node) {
-        if (node == null) return false;
-        CharSequence desc = node.getContentDescription();
-        CharSequence text = node.getText();
-        String viewId = node.getViewIdResourceName();
-
-        String combined = ((desc != null ? desc.toString() : "") + " " +
-                (text != null ? text.toString() : "") + " " +
-                (viewId != null ? viewId : "")).toLowerCase();
-
-        if (combined.contains("send") || combined.contains("iv_send") || combined.contains("btn_send")) {
-            if (node.isClickable()) {
-                node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
-                return true;
-            }
-            Rect r = new Rect();
-            node.getBoundsInScreen(r);
-            if (r.width() > 0 && r.height() > 0) {
-                tapScreen(r.centerX(), r.centerY());
-                return true;
-            }
-        }
-
-        for (int i = 0; i < node.getChildCount(); i++) {
-            if (clickSendNode(node.getChild(i))) return true;
-        }
-        return false;
-    }
-
-    private static void clickFallbackRightOfInput(AccessibilityNodeInfo node) {
-        AccessibilityNodeInfo editNode = findEditText(node);
+    private static void clickGreenSendButton(AccessibilityNodeInfo root) {
+        AccessibilityNodeInfo editNode = findEditText(root);
         if (editNode != null) {
             Rect r = new Rect();
             editNode.getBoundsInScreen(r);
-            int tapX = r.right + 110;
+            DisplayMetrics dm = instance.getResources().getDisplayMetrics();
+            int screenWidth = dm.widthPixels;
+            int tapX = Math.min(screenWidth - 45, r.right + (int)(screenWidth * 0.22));
             int tapY = r.centerY();
             tapScreen(tapX, tapY);
+            handler.postDelayed(() -> tapScreen(r.centerX(), r.centerY()), 25);
         }
     }
 
