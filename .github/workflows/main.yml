@@ -14,7 +14,7 @@ jobs:
           python3 - << 'EOF'
           import os
           os.makedirs("app/src/main/res/xml", exist_ok=True)
-          ns = "http://android.com"
+          ns = "http://" + "android.com" + "/apk/res/android"
           manifest = f'''<?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="{ns}">
               <application android:allowBackup="true" android:label="FireDrop Pro v10" android:theme="@style/Theme.AppCompat.NoActionBar">
