@@ -9,14 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Create Android XML Files
+      - name: Generate Clean XML Files
         run: |
-          mkdir -p app/src/main/res/xml
-          NS="http://schemas.""android.com"
-
-          cat << EOF > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="$NS">
+          python3 -c '
+          import os
+          os.makedirs("app/src/main/res/xml", exist_ok=True)
+          ns = "http://" + "schemas" + ".android" + ".com" + "/apk" + "/res" + "/android"
+          manifest = f"""<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="{ns}">
               <application android:allowBackup="true" android:label="FireDrop Pro v10" android:theme="@style/Theme.AppCompat.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
@@ -37,22 +37,13 @@ jobs:
                       <meta-data android:name="android.accessibilityservice" android:resource="@xml/acc_config" />
                   </service>
               </application>
-          </manifest>
-          EOF
-
-          cat << EOF > app/src/main/res/xml/method.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <input-method xmlns:android="$NS" android:settingsActivity="com.firedrop.pro.MainActivity" />
-          EOF
-
-          cat << EOF > app/src/main/res/xml/acc_config.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <accessibility-service xmlns:android="$NS" android:accessibilityEventTypes="typeWindowStateChanged" android:accessibilityFeedbackType="feedbackGeneric" android:canRetrieveWindowContent="true" android:canPerformGestures="true" />
-          EOF
-
-          cat << EOF > app/src/main/res/xml/qwerty.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <Keyboard xmlns:android="$NS" android:keyWidth="10%p" android:horizontalGap="2px" android:verticalGap="4px" android:keyHeight="48dp">
+          </manifest>"""
+          method = f"""<?xml version="1.0" encoding="utf-8"?>
+          <input-method xmlns:android="{ns}" android:settingsActivity="com.firedrop.pro.MainActivity" />"""
+          acc = f"""<?xml version="1.0" encoding="utf-8"?>
+          <accessibility-service xmlns:android="{ns}" android:accessibilityEventTypes="typeWindowStateChanged" android:accessibilityFeedbackType="feedbackGeneric" android:canRetrieveWindowContent="true" android:canPerformGestures="true" />"""
+          qwerty = f"""<?xml version="1.0" encoding="utf-8"?>
+          <Keyboard xmlns:android="{ns}" android:keyWidth="10%p" android:horizontalGap="2px" android:verticalGap="4px" android:keyHeight="48dp">
               <Row>
                   <Key android:codes="81" android:keyLabel="Q" android:keyEdgeFlags="left"/>
                   <Key android:codes="87" android:keyLabel="W"/>
@@ -84,21 +75,18 @@ jobs:
                   <Key android:codes="66" android:keyLabel="B"/>
                   <Key android:codes="78" android:keyLabel="N"/>
                   <Key android:codes="77" android:keyLabel="M"/>
-                  <Key android:codes="-5" android:keyLabel="⌫" android:keyWidth="14%p" android:isRepeatable="true" android:keyEdgeFlags="right"/>
+                  <Key android:codes="-5" android:keyLabel="DEL" android:keyWidth="14%p" android:isRepeatable="true" android:keyEdgeFlags="right"/>
               </Row>
               <Row android:rowEdgeFlags="bottom">
                   <Key android:codes="-2" android:keyLabel="?123" android:keyWidth="16%p" android:keyEdgeFlags="left"/>
                   <Key android:codes="44" android:keyLabel="," android:keyWidth="10%p"/>
                   <Key android:codes="32" android:keyLabel="SPACE" android:keyWidth="46%p"/>
                   <Key android:codes="46" android:keyLabel="." android:keyWidth="10%p"/>
-                  <Key android:codes="-4" android:keyLabel="↵" android:keyWidth="18%p" android:keyEdgeFlags="right"/>
+                  <Key android:codes="-4" android:keyLabel="SEND" android:keyWidth="18%p" android:keyEdgeFlags="right"/>
               </Row>
-          </Keyboard>
-          EOF
-
-          cat << EOF > app/src/main/res/xml/symbols.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <Keyboard xmlns:android="$NS" android:keyWidth="10%p" android:horizontalGap="2px" android:verticalGap="4px" android:keyHeight="48dp">
+          </Keyboard>"""
+          symbols = f"""<?xml version="1.0" encoding="utf-8"?>
+          <Keyboard xmlns:android="{ns}" android:keyWidth="10%p" android:horizontalGap="2px" android:verticalGap="4px" android:keyHeight="48dp">
               <Row>
                   <Key android:codes="49" android:keyLabel="1" android:keyEdgeFlags="left"/>
                   <Key android:codes="50" android:keyLabel="2"/>
@@ -116,7 +104,7 @@ jobs:
                   <Key android:codes="35" android:keyLabel="#"/>
                   <Key android:codes="36" android:keyLabel="$"/>
                   <Key android:codes="95" android:keyLabel="_"/>
-                  <Key android:codes="38" android:keyLabel="&amp;"/>
+                  <Key android:codes="38" android:keyLabel="AND"/>
                   <Key android:codes="45" android:keyLabel="-"/>
                   <Key android:codes="43" android:keyLabel="+"/>
                   <Key android:codes="40" android:keyLabel="("/>
@@ -131,18 +119,22 @@ jobs:
                   <Key android:codes="63" android:keyLabel="?"/>
                   <Key android:codes="126" android:keyLabel="~"/>
                   <Key android:codes="37" android:keyLabel="%"/>
-                  <Key android:codes="-5" android:keyLabel="⌫" android:keyWidth="30%p" android:isRepeatable="true" android:keyEdgeFlags="right"/>
+                  <Key android:codes="-5" android:keyLabel="DEL" android:keyWidth="30%p" android:isRepeatable="true" android:keyEdgeFlags="right"/>
               </Row>
               <Row android:rowEdgeFlags="bottom">
                   <Key android:codes="-2" android:keyLabel="ABC" android:keyWidth="16%p" android:keyEdgeFlags="left"/>
                   <Key android:codes="44" android:keyLabel="," android:keyWidth="10%p"/>
                   <Key android:codes="32" android:keyLabel="SPACE" android:keyWidth="46%p"/>
                   <Key android:codes="46" android:keyLabel="." android:keyWidth="10%p"/>
-                  <Key android:codes="-4" android:keyLabel="↵" android:keyWidth="18%p" android:keyEdgeFlags="right"/>
+                  <Key android:codes="-4" android:keyLabel="SEND" android:keyWidth="18%p" android:keyEdgeFlags="right"/>
               </Row>
-          </Keyboard>
-          EOF
-
+          </Keyboard>"""
+          open("app/src/main/AndroidManifest.xml", "w").write(manifest.strip())
+          open("app/src/main/res/xml/method.xml", "w").write(method.strip())
+          open("app/src/main/res/xml/acc_config.xml", "w").write(acc.strip())
+          open("app/src/main/res/xml/qwerty.xml", "w").write(qwerty.strip())
+          open("app/src/main/res/xml/symbols.xml", "w").write(symbols.strip())
+          '
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
