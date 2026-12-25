@@ -6,8 +6,10 @@ import android.inputmethodservice.InputMethodService;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -15,7 +17,7 @@ import android.widget.Toast;
 
 public class FireDropKeyboardService extends InputMethodService {
     private Handler numHandler = new Handler(Looper.getMainLooper());
-    private Runnable sendNumTask = FireDropAccessibilityService::instantFireSend;
+    private Runnable sendNumTask = this::triggerDirectSend;
     private boolean authorizedCache = false;
     private boolean topDropMode = true;
     private boolean instantDigitMode = true;
@@ -23,12 +25,23 @@ public class FireDropKeyboardService extends InputMethodService {
     private LinearLayout rootLayout;
 
     @Override
-    public void onStartInputView(android.view.inputmethod.EditorInfo info, boolean restarting) {
+    public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
         SharedPreferences prefs = getSharedPreferences("FireDropPrefs", MODE_PRIVATE);
         String plan = prefs.getString("plan", "NONE");
         authorizedCache = plan.equals("OWNER") || plan.equals("VIP") ||
                 (plan.equals("DEMO") && System.currentTimeMillis() < prefs.getLong("expiry", 0));
+    }
+
+    private void triggerDirectSend() {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) {
+            ic.performEditorAction(EditorInfo.IME_ACTION_SEND);
+            ic.performEditorAction(EditorInfo.IME_ACTION_DONE);
+            ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));
+            ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER));
+        }
+        FireDropAccessibilityService.instantFireSend();
     }
 
     private void handleKeyPress(String txt, boolean isDigit) {
@@ -48,7 +61,7 @@ public class FireDropKeyboardService extends InputMethodService {
             numHandler.postDelayed(sendNumTask, 15);
         } else {
             numHandler.removeCallbacks(sendNumTask);
-            FireDropAccessibilityService.instantFireSend();
+            triggerDirectSend();
         }
     }
 
@@ -99,7 +112,7 @@ public class FireDropKeyboardService extends InputMethodService {
         sendNowBtn.setBackgroundColor(Color.parseColor("#22C55E"));
         sendNowBtn.setTextColor(Color.WHITE);
         sendNowBtn.setLayoutParams(new LinearLayout.LayoutParams(0, 88, 0.9f));
-        sendNowBtn.setOnClickListener(v -> FireDropAccessibilityService.instantFireSend());
+        sendNowBtn.setOnClickListener(v -> triggerDirectSend());
 
         topBar.addView(modeBtn);
         topBar.addView(numModeBtn);
@@ -181,7 +194,7 @@ public class FireDropKeyboardService extends InputMethodService {
         });
 
         Button enterBtn = createKeyButton("↵", Color.parseColor("#22C55E"), 1.2f);
-        enterBtn.setOnClickListener(v -> FireDropAccessibilityService.instantFireSend());
+        enterBtn.setOnClickListener(v -> triggerDirectSend());
 
         bottomRow.addView(switchBtn);
         bottomRow.addView(commaBtn);
