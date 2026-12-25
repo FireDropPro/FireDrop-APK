@@ -12,10 +12,11 @@ jobs:
       - name: Create Android XML Files
         run: |
           mkdir -p app/src/main/res/xml
+          NS="http://schemas.""android.com"
 
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          cat << EOF > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          <manifest xmlns:android="$NS">
               <application android:allowBackup="true" android:label="FireDrop Pro v10" android:theme="@style/Theme.AppCompat.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
@@ -39,19 +40,19 @@ jobs:
           </manifest>
           EOF
 
-          cat << 'EOF' > app/src/main/res/xml/method.xml
+          cat << EOF > app/src/main/res/xml/method.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <input-method xmlns:android="http://android.com" android:settingsActivity="com.firedrop.pro.MainActivity" />
+          <input-method xmlns:android="$NS" android:settingsActivity="com.firedrop.pro.MainActivity" />
           EOF
 
-          cat << 'EOF' > app/src/main/res/xml/acc_config.xml
+          cat << EOF > app/src/main/res/xml/acc_config.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <accessibility-service xmlns:android="http://android.com" android:accessibilityEventTypes="typeWindowStateChanged" android:accessibilityFeedbackType="feedbackGeneric" android:canRetrieveWindowContent="true" android:canPerformGestures="true" />
+          <accessibility-service xmlns:android="$NS" android:accessibilityEventTypes="typeWindowStateChanged" android:accessibilityFeedbackType="feedbackGeneric" android:canRetrieveWindowContent="true" android:canPerformGestures="true" />
           EOF
 
-          cat << 'EOF' > app/src/main/res/xml/qwerty.xml
+          cat << EOF > app/src/main/res/xml/qwerty.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <Keyboard xmlns:android="http://android.com" android:keyWidth="10%p" android:horizontalGap="2px" android:verticalGap="4px" android:keyHeight="48dp">
+          <Keyboard xmlns:android="$NS" android:keyWidth="10%p" android:horizontalGap="2px" android:verticalGap="4px" android:keyHeight="48dp">
               <Row>
                   <Key android:codes="81" android:keyLabel="Q" android:keyEdgeFlags="left"/>
                   <Key android:codes="87" android:keyLabel="W"/>
@@ -95,9 +96,9 @@ jobs:
           </Keyboard>
           EOF
 
-          cat << 'EOF' > app/src/main/res/xml/symbols.xml
+          cat << EOF > app/src/main/res/xml/symbols.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <Keyboard xmlns:android="http://android.com" android:keyWidth="10%p" android:horizontalGap="2px" android:verticalGap="4px" android:keyHeight="48dp">
+          <Keyboard xmlns:android="$NS" android:keyWidth="10%p" android:horizontalGap="2px" android:verticalGap="4px" android:keyHeight="48dp">
               <Row>
                   <Key android:codes="49" android:keyLabel="1" android:keyEdgeFlags="left"/>
                   <Key android:codes="50" android:keyLabel="2"/>
