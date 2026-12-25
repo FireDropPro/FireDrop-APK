@@ -78,7 +78,7 @@ jobs:
                   <Key android:codes="-5" android:keyLabel="DEL" android:keyWidth="14%p" android:isRepeatable="true" android:keyEdgeFlags="right"/>
               </Row>
               <Row android:rowEdgeFlags="bottom">
-                  <Key android:codes="-2" android:keyLabel="?123" android:keyWidth="16%p" android:keyEdgeFlags="left"/>
+                  <Key android:codes="-2" android:keyLabel="123" android:keyWidth="16%p" android:keyEdgeFlags="left"/>
                   <Key android:codes="44" android:keyLabel="," android:keyWidth="10%p"/>
                   <Key android:codes="32" android:keyLabel="SPACE" android:keyWidth="46%p"/>
                   <Key android:codes="46" android:keyLabel="." android:keyWidth="10%p"/>
@@ -116,7 +116,7 @@ jobs:
                   <Key android:codes="58" android:keyLabel=":"/>
                   <Key android:codes="59" android:keyLabel=";"/>
                   <Key android:codes="33" android:keyLabel="!"/>
-                  <Key android:codes="63" android:keyLabel="?"/>
+                  <Key android:codes="47" android:keyLabel="/"/>
                   <Key android:codes="126" android:keyLabel="~"/>
                   <Key android:codes="37" android:keyLabel="%"/>
                   <Key android:codes="-5" android:keyLabel="DEL" android:keyWidth="30%p" android:isRepeatable="true" android:keyEdgeFlags="right"/>
